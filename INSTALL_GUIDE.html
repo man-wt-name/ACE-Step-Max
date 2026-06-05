@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ACE-Step-Max — Руководство по установке на Google Cloud VM</title>
+    <style>
+        :root {
+            --bg: #0f0f14;
+            --surface: #1a1a24;
+            --surface-2: #252533;
+            --border: #2e2e42;
+            --text: #e4e4ec;
+            --text-muted: #9090a8;
+            --primary: #7c5cff;
+            --primary-glow: rgba(124, 92, 255, 0.15);
+            --success: #4ade80;
+            --warning: #fbbf24;
+            --error: #f87171;
+            --info: #60a5fa;
+            --code-bg: #0d0d14;
+            --code-border: #2a2a3e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.7;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding: 40px;
+            background: linear-gradient(135deg, var(--primary-glow), transparent);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #7c5cff, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 1.1em;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 5px;
+        }
+
+        h2 {
+            font-size: 1.8em;
+            margin-top: 50px;
+            margin-bottom: 20px;
+            color: var(--text);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        h3 {
+            font-size: 1.3em;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        p {
+            margin-bottom: 15px;
+            color: var(--text);
+        }
+
+        ul, ol {
+            margin-bottom: 20px;
+            padding-left: 30px;
+        }
+
+        li {
+            margin-bottom: 10px;
+        }
+
+        code {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
+            font-size: 0.9em;
+            color: #ffa500;
+        }
+
+        pre {
+            background: var(--code-bg);
+            border: 1px solid var(--code-border);
+            border-radius: 8px;
+            padding: 20px;
+            overflow-x: auto;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        pre code {
+            background: none;
+            border: none;
+            padding: 0;
+            color: var(--text);
+            font-size: 0.88em;
+        }
+
+        .alert {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 25px 0;
+            border-left: 4px solid;
+        }
+
+        .alert-info {
+            background: rgba(96, 165, 250, 0.1);
+            border-color: var(--info);
+        }
+
+        .alert-success {
+            background: rgba(74, 222, 128, 0.1);
+            border-color: var(--success);
+        }
+
+        .alert-warning {
+            background: rgba(251, 191, 36, 0.1);
+            border-color: var(--warning);
+        }
+
+        .alert-error {
+            background: rgba(248, 113, 113, 0.1);
+            border-color: var(--error);
+        }
+
+        .alert-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .alert-info .alert-title { color: var(--info); }
+        .alert-success .alert-title { color: var(--success); }
+        .alert-warning .alert-title { color: var(--warning); }
+        .alert-error .alert-title { color: var(--error); }
+
+        .step {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary), #00d4ff);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 1.5em;
+            color: var(--text);
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: var(--surface);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .config-table th,
+        .config-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .config-table th {
+            background: var(--surface-2);
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .config-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .config-table code {
+            background: var(--code-bg);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.85em;
+        }
+
+        .toc {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 40px;
+        }
+
+        .toc-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .toc ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .toc li {
+            margin-bottom: 8px;
+        }
+
+        .toc a {
+            color: var(--text);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .highlight {
+            background: var(--primary-glow);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 40px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+        }
+
+        footer a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 2em;
+            }
+
+            .step {
+                padding: 20px;
+            }
+
+            .step-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .step-number {
+                margin-bottom: 15px;
+            }
+
+            pre {
+                padding: 15px;
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎵 ACE-Step-Max</h1>
+            <p class="subtitle">Руководство по установке на Google Cloud VM</p>
+            <div style="margin-top: 20px;">
+                <span class="badge">Ubuntu 24.04</span>
+                <span class="badge">NVIDIA L4 (24GB)</span>
+                <span class="badge">g2-standard-8</span>
+                <span class="badge">XL-SFT + LM-4B</span>
+            </div>
+        </header>
+
+        <div class="toc">
+            <div class="toc-title">📚 Содержание</div>
+            <ul>
+                <li><a href="#requirements">1. Системные требования</a></li>
+                <li><a href="#create-vm">2. Создание VM в Google Cloud</a></li>
+                <li><a href="#connect">3. Подключение к VM</a></li>
+                <li><a href="#install">4. Установка проекта</a></li>
+                <li><a href="#firewall">5. Настройка Firewall</a></li>
+                <li><a href="#start">6. Запуск сервисов</a></li>
+                <li><a href="#usage">7. Использование</a></li>
+                <li><a href="#troubleshooting">8. Решение проблем</a></li>
+                <li><a href="#stop">9. Остановка и очистка</a></li>
+            </ul>
+        </div>
+
+        <section id="requirements">
+            <h2>1. Системные требования</h2>
+            
+            <table class="config-table">
+                <tr>
+                    <th>Компонент</th>
+                    <th>Минимум</th>
+                    <th>Рекомендуется (ваша VM)</th>
+                </tr>
+                <tr>
+                    <td>CPU</td>
+                    <td>4 vCPU</td>
+                    <td><strong>8 vCPU</strong> ✓</td>
+                </tr>
+                <tr>
+                    <td>RAM</td>
+                    <td>16 GB</td>
+                    <td><strong>32 GB</strong> ✓</td>
+                </tr>
+                <tr>
+                    <td>GPU</td>
+                    <td>T4 (16GB)</td>
+                    <td><strong>L4 (24GB)</strong> ✓</td>
+                </tr>
+                <tr>
+                    <td>Диск</td>
+                    <td>100 GB SSD</td>
+                    <td><strong>200 GB SSD</strong> ✓</td>
+                </tr>
+                <tr>
+                    <td>ОС</td>
+                    <td>Ubuntu 22.04</td>
+                    <td><strong>Ubuntu 24.04</strong> ✓</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-info">
+                <div class="alert-title">💡 О VRAM</div>
+                <p>NVIDIA L4 с 24GB VRAM позволяет использовать лучшие модели:</p>
+                <ul>
+                    <li><code>acestep-v15-xl-sft</code> — DiT XL модель (9GB VRAM)</li>
+                    <li><code>acestep-5Hz-lm-4B</code> — Language Model 4B (8GB VRAM)</li>
+                    <li><code>batch_size=1</code> — безопасный режим для одной генерации</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="create-vm">
+            <h2>2. Создание VM в Google Cloud</h2>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Откройте Google Cloud Console</div>
+                </div>
+                <p>Перейдите на <a href="https://console.cloud.google.com/" style="color: var(--primary);">console.cloud.google.com</a> и выберите ваш проект.</p>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Создайте новую VM</div>
+                </div>
+                <p>Перейдите в <strong>Compute Engine → VM instances → Create Instance</strong></p>
+                
+                <h3>Конфигурация:</h3>
+                <table class="config-table">
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Значение</th>
+                    </tr>
+                    <tr>
+                        <td>Name</td>
+                        <td><code>ace-step-vm</code></td>
+                    </tr>
+                    <tr>
+                        <td>Region</td>
+                        <td>Выберите ближайший (например, <code>us-central1</code>)</td>
+                    </tr>
+                    <tr>
+                        <td>Machine family</td>
+                        <td><strong>GPUs</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Series</td>
+                        <td><strong>G2</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Machine type</td>
+                        <td><code>g2-standard-8</code> (8 vCPU, 32GB RAM)</td>
+                    </tr>
+                    <tr>
+                        <td>GPU type</td>
+                        <td><strong>NVIDIA L4</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Number of GPUs</td>
+                        <td><strong>1</strong></td>
+                    </tr>
+                </table>
+
+                <h3>Boot disk:</h3>
+                <table class="config-table">
+                    <tr>
+                        <th>Параметр</th>
+                        <th>Значение</th>
+                    </tr>
+                    <tr>
+                        <td>Operating System</td>
+                        <td><strong>Ubuntu</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Version</td>
+                        <td><code>Ubuntu 24.04 LTS</code></td>
+                    </tr>
+                    <tr>
+                        <td>Boot disk type</td>
+                        <td><strong>Balanced persistent disk</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Size</td>
+                        <td><strong>200 GB</strong> (для моделей и аудио)</td>
+                    </tr>
+                </table>
+
+                <div class="alert alert-warning">
+                    <div class="alert-title">⚠️ Важно</div>
+                    <p>Убедитесь, что в вашем проекте включен API Compute Engine и есть квота на GPU L4 в выбранном регионе.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Создайте VM</div>
+                </div>
+                <p>Нажмите <strong>Create</strong> и подождите 2-3 минуты, пока VM запустится.</p>
+            </div>
+        </section>
+
+        <section id="connect">
+            <h2>3. Подключение к VM</h2>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Подключитесь через SSH</div>
+                </div>
+                <p>В Google Cloud Console найдите вашу VM и нажмите <strong>SSH</strong>.</p>
+                <p>Или используйте gcloud CLI:</p>
+                <pre><code>gcloud compute ssh ace-step-vm --zone=us-central1-a</code></pre>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Проверьте GPU</div>
+                </div>
+                <p>Убедитесь, что драйвер NVIDIA установлен и работает:</p>
+                <pre><code>nvidia-smi</code></pre>
+                <p>Вы должны увидеть информацию о NVIDIA L4 и версию CUDA.</p>
+
+                <div class="alert alert-error">
+                    <div class="alert-title">❌ Если nvidia-smi не работает</div>
+                    <p>Установите драйвер:</p>
+                    <pre><code>sudo apt update
+sudo apt install -y nvidia-driver-535
+sudo reboot</code></pre>
+                    <p>После перезагрузки подключитесь снова.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="install">
+            <h2>4. Установка проекта</h2>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Склонируйте репозиторий</div>
+                </div>
+                <pre><code>cd ~
+git clone https://github.com/your-username/ACE-Step-Max.git
+cd ACE-Step-Max</code></pre>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Запустите установщик</div>
+                </div>
+                <pre><code>chmod +x install.sh start.sh stop.sh
+./install.sh</code></pre>
+
+                <p>Скрипт автоматически:</p>
+                <ul>
+                    <li>✅ Установит системные зависимости (curl, git, ffmpeg, nvidia-smi)</li>
+                    <li>✅ Установит uv (Python package manager)</li>
+                    <li>✅ Создаст Python venv и установит PyTorch + CUDA</li>
+                    <li>✅ Установит Node.js 20 через nvm</li>
+                    <li>✅ Установит npm зависимости</li>
+                    <li>✅ Скачает модели <code>acestep-v15-xl-sft</code> и <code>acestep-5Hz-lm-4B</code></li>
+                    <li>✅ Создаст оптимизированный <code>.env</code></li>
+                </ul>
+
+                <div class="alert alert-info">
+                    <div class="alert-title">⏱️ Время установки</div>
+                    <p>Первый запуск может занять <strong>15-30 минут</strong> (зависит от скорости интернета):</p>
+                    <ul>
+                        <li>Python зависимости: 5-10 мин</li>
+                        <li>Модели AI (17GB): 10-20 мин</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Проверьте конфигурацию</div>
+                </div>
+                <p>Убедитесь, что <code>.env</code> создан правильно:</p>
+                <pre><code>cat ace-step-ui/.env</code></pre>
+                
+                <p>Должны быть такие настройки:</p>
+                <pre><code>ACESTEP_API_HOST=0.0.0.0
+ACESTEP_CONFIG_PATH=acestep-v15-xl-sft
+ACESTEP_LM_MODEL_PATH=acestep-5Hz-lm-4B
+ACESTEP_BATCH_SIZE=1
+ACESTEP_INIT_LLM=true</code></pre>
+            </div>
+        </section>
+
+        <section id="firewall">
+            <h2>5. Настройка Firewall</h2>
+
+            <p>Чтобы получить доступ к сервисам извне, откройте порты в Google Cloud Firewall.</p>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Создайте firewall rule</div>
+                </div>
+                <p>Выполните в вашем локальном терминале (не на VM):</p>
+                <pre><code>gcloud compute firewall-rules create ace-step-ui \
+  --allow tcp:3000,tcp:3001,tcp:8001 \
+  --target-tags=ace-step \
+  --description="ACE-Step UI ports"</code></pre>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Добавьте тег к VM</div>
+                </div>
+                <pre><code>gcloud compute instances add-tags ace-step-vm \
+  --zone=us-central1-a \
+  --tags=ace-step</code></pre>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Проверьте доступ</div>
+                </div>
+                <p>Узнайте внешний IP вашей VM:</p>
+                <pre><code>gcloud compute instances describe ace-step-vm \
+  --zone=us-central1-a \
+  --format='get(networkInterfaces[0].accessConfigs[0].natIP)'</code></pre>
+                <p>Запомните этот IP — он понадобится для доступа к UI.</p>
+            </div>
+
+            <table class="config-table">
+                <tr>
+                    <th>Порт</th>
+                    <th>Сервис</th>
+                    <th>URL</th>
+                </tr>
+                <tr>
+                    <td>3000</td>
+                    <td>React Frontend (Vite)</td>
+                    <td><code>http://YOUR_IP:3000</code></td>
+                </tr>
+                <tr>
+                    <td>3001</td>
+                    <td>Express Server</td>
+                    <td><code>http://YOUR_IP:3001</code></td>
+                </tr>
+                <tr>
+                    <td>8001</td>
+                    <td>ACE-Step API (FastAPI)</td>
+                    <td><code>http://YOUR_IP:8001/docs</code></td>
+                </tr>
+            </table>
+        </section>
+
+        <section id="start">
+            <h2>6. Запуск сервисов</h2>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Запустите все сервисы</div>
+                </div>
+                <pre><code>cd ~/ACE-Step-Max
+./start.sh</code></pre>
+
+                <p>Скрипт запустит в правильном порядке:</p>
+                <ol>
+                    <li><strong>ACE-Step API</strong> (порт 8001) — загрузка моделей XL-SFT + LM-4B</li>
+                    <li><strong>Express Server</strong> (порт 3001) — после готовности API</li>
+                    <li><strong>React Frontend</strong> (порт 3000) — Vite dev server</li>
+                </ol>
+
+                <div class="alert alert-info">
+                    <div class="alert-title">⏳ Первая загрузка</div>
+                    <p>Модели XL занимают <strong>~95-180 секунд</strong> для загрузки в VRAM. Скрипт автоматически ждет готовности через health check.</p>
+                </div>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Проверьте статус</div>
+                </div>
+                <p>После запуска вы увидите:</p>
+                <pre><code>╔══════════════════════════════════════════════════════╗
+║            All Services Running! ✓                  ║
+╚══════════════════════════════════════════════════════╝
+
+Services:
+  ACE-Step API:     http://0.0.0.0:8001  (docs: http://0.0.0.0:8001/docs)
+  Express Server:   http://localhost:3001
+  React Frontend:   http://localhost:3000
+
+External Access (Cloud VM):
+  ACE-Step API:     http://34.123.45.67:8001
+  Express Server:   http://34.123.45.67:3001
+  React Frontend:   http://34.123.45.67:3000</code></pre>
+            </div>
+
+            <div class="step">
+                <div class="step-header">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Откройте UI</div>
+                </div>
+                <p>Откройте в браузере:</p>
+                <pre><code>http://YOUR_EXTERNAL_IP:3000</code></pre>
+                <p>Замените <code>YOUR_EXTERNAL_IP</code> на IP из шага 5.</p>
+            </div>
+        </section>
+
+        <section id="usage">
+            <h2>7. Использование</h2>
+
+            <h3>Основные возможности</h3>
+            <ul>
+                <li><strong>Генерация музыки</strong> — создавайте треки из текстового описания</li>
+                <li><strong>Cover</strong> — изменяйте стиль существующего аудио</li>
+                <li><strong>Repaint</strong> — редактируйте части трека</li>
+                <li><strong>LoRA Training</strong> — обучайте модели на своих данных</li>
+            </ul>
+
+            <h3>Рекомендуемые настройки для XL-SFT</h3>
+            <table class="config-table">
+                <tr>
+                    <th>Параметр</th>
+                    <th>Значение</th>
+                    <th>Примечание</th>
+                </tr>
+                <tr>
+                    <td>Inference Steps</td>
+                    <td><code>60-80</code></td>
+                    <td>XL-SFT требует больше шагов (vs 8 для turbo)</td>
+                </tr>
+                <tr>
+                    <td>Guidance Scale</td>
+                    <td><code>7.0-9.0</code></td>
+                    <td>Баланс между креативностью и точностью</td>
+                </tr>
+                <tr>
+                    <td>Batch Size</td>
+                    <td><code>1</code></td>
+                    <td>Безопасно для 24GB VRAM</td>
+                </tr>
+                <tr>
+                    <td>Duration</td>
+                    <td><code>до 600 сек</code></td>
+                    <td>10 минут максимум</td>
+                </tr>
+            </table>
+
+            <div class="alert alert-warning">
+                <div class="alert-title">⚠️ Время генерации</div>
+                <p>XL-SFT модель медленнее turbo:</p>
+                <ul>
+                    <li>30 секунд аудио: ~2-3 минуты генерации</li>
+                    <li>60 секунд аудио: ~4-6 минут генерации</li>
+                    <li>300 секунд аудио: ~20-30 минут генерации</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="troubleshooting">
+            <h2>8. Решение проблем</h2>
+
+            <h3>❌ "Out of Memory" (OOM) ошибка</h3>
+            <div class="alert alert-error">
+                <div class="alert-title">Причина</div>
+                <p>VRAM переполнен. XL-SFT + LM-4B занимают ~19GB, оставляя мало места для активаций.</p>
+            </div>
+            <p><strong>Решение:</strong></p>
+            <pre><code># Убедитесь что batch_size=1
+nano ace-step-ui/.env
+# ACESTEP_BATCH_SIZE=1
+
+# Перезапустите
+./stop.sh
+./start.sh</code></pre>
+
+            <h3>❌ ACE-Step API не отвечает</h3>
+            <p>Проверьте логи:</p>
+            <pre><code>tail -f logs/acestep-api.log</code></pre>
+            <p>Частые причины:</p>
+            <ul>
+                <li>Модели не скачаны → запустите <code>./install.sh</code> снова</li>
+                <li>GPU занят другим процессом → <code>nvidia-smi</code> и убейте лишнее</li>
+                <li>Недостаточно VRAM → переключитесь на turbo модель</li>
+            </ul>
+
+            <h3>❌ Не могу подключиться к UI</h3>
+            <p>Проверьте:</p>
+            <ol>
+                <li>Firewall открыт: <code>gcloud compute firewall-rules list</code></li>
+                <li>Сервисы запущены: <code>./start.sh</code> показывает "All Services Running!"</li>
+                <li>Правильный IP: используйте внешний IP, не внутренний</li>
+            </ol>
+
+            <h3>❌ Медленная генерация</h3>
+            <p>Это нормально для XL-SFT. Если нужна скорость:</p>
+            <pre><code># Переключитесь на turbo модель
+nano ace-step-ui/.env
+# ACESTEP_CONFIG_PATH=acestep-v15-turbo
+
+./stop.sh
+./start.sh</code></pre>
+            <p>Turbo требует только 8 шагов вместо 60 — в 7 раз быстрее.</p>
+
+            <h3>❌ Порт уже используется</h3>
+            <pre><code># Найдите процесс
+sudo lsof -i :8001
+sudo lsof -i :3001
+sudo lsof -i :3000
+
+# Убейте его
+sudo kill -9 &lt;PID&gt;
+
+# Или используйте stop.sh
+./stop.sh --force</code></pre>
+        </section>
+
+        <section id="stop">
+            <h2>9. Остановка и очистка</h2>
+
+            <h3>Остановка сервисов</h3>
+            <pre><code>./stop.sh</code></pre>
+            <p>Или принудительно:</p>
+            <pre><code>./stop.sh --force</code></pre>
+
+            <h3>Просмотр логов</h3>
+            <pre><code># ACE-Step API
+tail -f logs/acestep-api.log
+
+# Express Server
+tail -f logs/express-server.log
+
+# React Frontend
+tail -f logs/vite-frontend.log</code></pre>
+
+            <h3>Удаление VM (для экономии)</h3>
+            <div class="alert alert-warning">
+                <div class="alert-title">💰 GPU VM стоят дорого</div>
+                <p>g2-standard-8 с L4 стоит ~$1.50/час. Останавливайте VM когда не используете:</p>
+            </div>
+            <pre><code># Остановить VM (перестает начисляться плата за compute)
+gcloud compute instances stop ace-step-vm --zone=us-central1-a
+
+# Запустить снова
+gcloud compute instances start ace-step-vm --zone=us-central1-a
+
+# Удалить VM полностью (данные на диске останутся)
+gcloud compute instances delete ace-step-vm --zone=us-central1-a</code></pre>
+
+            <div class="alert alert-info">
+                <div class="alert-title">💡 Совет по экономии</div>
+                <p>Используйте <strong>Preemptible VM</strong> для тестирования — дешевле на 60-80%, но VM может быть остановлена Google через 24 часа.</p>
+            </div>
+        </section>
+
+        <footer>
+            <p><strong>ACE-Step-Max</strong> — AI Music Generation Platform</p>
+            <p style="margin-top: 10px;">
+                <a href="https://github.com/ace-step/ACE-Step-1.5">ACE-Step-1.5</a> • 
+                <a href="https://cloud.google.com/compute/docs/gpus">Google Cloud GPUs</a> • 
+                <a href="https://docs.nvidia.com/cuda/">NVIDIA CUDA</a>
+            </p>
+            <p style="margin-top: 20px; font-size: 0.9em;">
+                Последнее обновление: Июнь 2026
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        // Add copy buttons to code blocks
+        document.querySelectorAll('pre').forEach(pre => {
+            const btn = document.createElement('button');
+            btn.className = 'copy-btn';
+            btn.textContent = '📋 Copy';
+            btn.onclick = () => {
+                const code = pre.querySelector('code') || pre;
+                navigator.clipboard.writeText(code.textContent);
+                btn.textContent = '✓ Copied!';
+                setTimeout(() => btn.textContent = '📋 Copy', 2000);
+            };
+            pre.appendChild(btn);
+        });
+    </script>
+</body>
+</html>
